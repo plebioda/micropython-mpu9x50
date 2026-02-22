@@ -71,7 +71,9 @@ class MPU6050(object):
     _mpu_addr = (104, 105)  # addresses of MPU9150/MPU6050. There can be two devices
     _chip_id = 104
 
-    def __init__(self, side_str, device_addr=None, transposition=(0, 1, 2), scaling=(1, 1, 1)):
+    def __init__(
+        self, side_str, device_addr=None, transposition=(0, 1, 2), scaling=(1, 1, 1)
+    ):
 
         self._accel = Vector3d(transposition, scaling, self._accel_callback)
         self._gyro = Vector3d(transposition, scaling, self._gyro_callback)
@@ -80,10 +82,13 @@ class MPU6050(object):
         self.buf3 = bytearray(3)
         self.buf6 = bytearray(6)
 
-        sleep_ms(200)  # Ensure PSU and device have settled
+        # This is causing delays when trying to lazy initialize the device, for hot-plug applications.
+        # sleep_ms(200)  # Ensure PSU and device have settled
         if isinstance(side_str, str):  # Non-pyb targets may use other than X or Y
             self._mpu_i2c = I2C(side_str)
-        elif hasattr(side_str, "readfrom"):  # Soft or hard I2C instance. See issue #3097
+        elif hasattr(
+            side_str, "readfrom"
+        ):  # Soft or hard I2C instance. See issue #3097
             self._mpu_i2c = side_str
         else:
             raise ValueError("Invalid I2C instance")
